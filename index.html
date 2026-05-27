@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dual Tetris: Twin Fall</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="stars-overlay"></div>
+    <div class="glow-bg"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <span class="neon-blue">DUAL</span><span class="neon-divider"></span><span class="neon-pink">TETRIS</span>
+            </div>
+            <div class="tagline">TWIN FALL EDITION</div>
+            
+            <div class="global-controls">
+                <button id="sound-btn" class="icon-btn" title="サウンド切替">
+                    <span id="sound-icon">🔊</span>
+                </button>
+                <button id="pause-btn" class="icon-btn" title="一時停止">
+                    <span id="pause-icon">⏸️</span>
+                </button>
+                <button id="help-btn" class="icon-btn" title="遊び方">
+                    <span>❔</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard -->
+        <div class="game-dashboard">
+            <div class="stat-box">
+                <div class="stat-label">SCORE</div>
+                <div id="score" class="stat-value">000000</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">LEVEL</div>
+                <div id="level" class="stat-value">1</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">LINES</div>
+                <div id="lines" class="stat-value">0</div>
+            </div>
+        </div>
+
+        <!-- Game Workspace -->
+        <main class="game-area">
+            <!-- Left Panel (Left Mino - Controlled by Arrow Keys) -->
+            <aside class="side-panel left-panel">
+                <div class="panel-header neon-border-blue">LEFT MINO</div>
+                <div class="panel-content">
+                    <div class="next-box">
+                        <div class="box-label">NEXT</div>
+                        <div class="preview-container">
+                            <canvas id="left-next-canvas" width="100" height="100"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="control-guide">
+                        <div class="guide-title">CONTROLS</div>
+                        <div class="key-map">
+                            <div class="key-row">
+                                <span class="key-btn font-orbitron">▲</span>
+                                <span class="key-desc">回転</span>
+                            </div>
+                            <div class="key-row">
+                                <span class="key-btn font-orbitron">◀</span>
+                                <span class="key-btn font-orbitron">▶</span>
+                                <span class="key-desc">移動</span>
+                            </div>
+                            <div class="key-row">
+                                <span class="key-btn font-orbitron">▼</span>
+                                <span class="key-desc">ソフトドロップ</span>
+                            </div>
+                            <div class="key-row">
+                                <span class="key-btn long-btn font-orbitron">Space / Ctrl</span>
+                                <span class="key-desc">ハードドロップ</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center Panel (Grid Canvas) -->
+            <section class="canvas-container">
+                <canvas id="game-canvas" width="420" height="600"></canvas>
+                
+                <!-- Screens overlay (Start, Pause, Game Over) -->
+                <div id="screen-overlay" class="overlay">
+                    <!-- Start Screen -->
+                    <div id="start-screen" class="screen-content">
+                        <h1 class="glow-text">TWIN FALL</h1>
+                        <p class="description">
+                            左右から同時に落ちてくる２つのミノを操作する、<br>
+                            新感覚の協力・脳トレテトリス！
+                        </p>
+                        <div class="mode-info">
+                            <div class="info-block">
+                                <strong class="neon-blue">左ミノ (青系)</strong>: 矢印キーで操作
+                            </div>
+                            <div class="info-block">
+                                <strong class="neon-pink">右ミノ (赤系)</strong>: WASDキーで操作
+                            </div>
+                        </div>
+                        <button id="start-btn" class="action-btn">GAME START</button>
+                    </div>
+
+                    <!-- Pause Screen -->
+                    <div id="pause-screen" class="screen-content hidden">
+                        <h2 class="glow-text">PAUSED</h2>
+                        <p>ゲームは一時停止中です</p>
+                        <button id="resume-btn" class="action-btn">RESUME</button>
+                    </div>
+
+                    <!-- Game Over Screen -->
+                    <div id="gameover-screen" class="screen-content hidden">
+                        <h2 class="glow-text-red">GAME OVER</h2>
+                        <div class="final-stats">
+                            <div class="final-stat-row">
+                                <span>最終スコア:</span>
+                                <span id="final-score" class="neon-text-yellow">0</span>
+                            </div>
+                            <div class="final-stat-row">
+                                <span>消去ライン数:</span>
+                                <span id="final-lines">0</span>
+                            </div>
+                            <div class="final-stat-row">
+                                <span>到達レベル:</span>
+                                <span id="final-level">1</span>
+                            </div>
+                            <div class="final-stat-row">
+                                <span>ハイスコア:</span>
+                                <span id="high-score" class="neon-text-green">0</span>
+                            </div>
+                        </div>
+                        <button id="restart-btn" class="action-btn">TRY AGAIN</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel (Right Mino - Controlled by WASD) -->
+            <aside class="side-panel right-panel">
+                <div class="panel-header neon-border-pink">RIGHT MINO</div>
+                <div class="panel-content">
+                    <div class="next-box">
+                        <div class="box-label">NEXT</div>
+                        <div class="preview-container">
+                            <canvas id="right-next-canvas" width="100" height="100"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="control-guide">
+                        <div class="guide-title">CONTROLS</div>
+                        <div class="key-map">
+                            <div class="key-row">
+                                <span class="key-btn font-orbitron">W</span>
+                                <span class="key-desc">回転</span>
+                            </div>
+                            <div class="key-row">
+                                <span class="key-btn font-orbitron">A</span>
+                                <span class="key-btn font-orbitron">D</span>
+                                <span class="key-desc">移動</span>
+                            </div>
+                            <div class="key-row">
+                                <span class="key-btn font-orbitron">S</span>
+                                <span class="key-desc">ソフトドロップ</span>
+                            </div>
+                            <div class="key-row">
+                                <span class="key-btn long-btn font-orbitron">Shift</span>
+                                <span class="key-desc">ハードドロップ</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Help Modal -->
+        <div id="help-modal" class="modal hidden">
+            <div class="modal-content">
+                <span id="close-modal" class="close-btn">&times;</span>
+                <h3>遊び方 & ルール</h3>
+                <div class="modal-body">
+                    <ul>
+                        <li><strong>同時落下:</strong> 画面の左右から２つのミノが同時に落ちてきます。</li>
+                        <li><strong>独立操作:</strong> 左ミノは矢印キー、右ミノはWASDキーで別々に動かせます。</li>
+                        <li><strong>衝突判定:</strong> ２つのミノは互いにぶつかり合います。相手がいるマスには移動・回転できません。</li>
+                        <li><strong>固定と消去:</strong> どちらかのミノが地面やブロックに着地すると固定され、即座に新しいミノが補充されます。1行揃うとラインが消去されます。</li>
+                        <li><strong>デュアル消去:</strong> ２つのミノを上手く使って同時にラインを消すと、高得点ボーナスを獲得！</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2026 Dual Tetris: Twin Fall. Built with Antigravity.</p>
+        </footer>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
